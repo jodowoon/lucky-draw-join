@@ -1,3 +1,70 @@
-<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>행운의 추첨 참가</title>
-<style>body{margin:0;min-height:100vh;display:flex;flex-direction:column;gap:16px;align-items:center;justify-content:center;background:#0d1020;font-family:'Malgun Gothic',sans-serif}a{display:block;width:240px;padding:18px;border-radius:16px;background:#ffd54a;color:#1a1030;font-weight:900;font-size:20px;text-align:center;text-decoration:none}</style></head>
-<body><a href="glass/">유리 다리 참가</a><a href="escape/">미로 탈출 참가</a></body></html>
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>행운의 추첨 참가</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #0d1020; color: #fff; font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; text-align: center; }
+  .box { width: 100%; max-width: 380px; padding: 28px 20px; box-sizing: border-box; }
+  h1 { font-size: 28px; margin: 0 0 8px; color: #ffd54a; }
+  p { font-size: 16px; line-height: 1.6; color: #cdd3ee; margin: 0 0 22px; }
+  .games { display: flex; flex-direction: column; gap: 14px; }
+  .game { display: block; padding: 20px 16px; border-radius: 18px; text-decoration: none; font-weight: 900; font-size: 22px; color: #1a1030; }
+  .game small { display: block; margin-top: 4px; font-size: 14px; font-weight: 700; opacity: .75; }
+  .glass { background: #69c8f2; }
+  .escape { background: #b0d840; }
+  .game.off { background: #3a3f55; color: #8a90a8; pointer-events: none; }
+  .spin { width: 22px; height: 22px; display: inline-block; vertical-align: -5px; margin-right: 8px; border: 3px solid rgba(255,255,255,.25); border-top-color: #ffd54a; border-radius: 50%; animation: s 1s linear infinite; }
+  .spin[hidden] { display: none; }
+  @keyframes s { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+<div class="box">
+  <h1>행운의 추첨 참가</h1>
+  <p><span class="spin" id="spin"></span><span id="msg">추첨 서버에 연결하는 중입니다...</span></p>
+  <div class="games">
+    <a class="game glass off" id="glass" href="#">유리 다리 참가<small>진행자가 시작하면 눌러 주세요</small></a>
+    <a class="game escape off" id="escape" href="#">미로 탈출 참가<small>진행자가 시작하면 눌러 주세요</small></a>
+  </div>
+</div>
+<script>
+// 하나의 고정 QR → 이 페이지 → 지금 켜진 추첨 서버의 유리 다리 · 미로 탈출 참가 화면
+// current.json 은 추첨 서버가 새 인터넷 주소를 받을 때마다 자동으로 고쳐 올림
+(function () {
+  var msg = document.getElementById('msg'), spin = document.getElementById('spin');
+  var btn = { glass: document.getElementById('glass'), escape: document.getElementById('escape') };
+  var base = '', tries = 0;
+  function set(on, text) {
+    msg.textContent = text; spin.hidden = on;
+    for (var g in btn) {
+      btn[g].classList.toggle('off', !on);
+      btn[g].href = on ? base + '/' + g + '/join' : '#';
+    }
+  }
+  function later(text) { set(false, text); tries++; setTimeout(check, Math.min(10000, 3000 + tries * 1000)); }
+  function check() {
+    fetch('current.json?t=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.url) return later('아직 추첨 서버가 열리지 않았습니다. 잠시 후 자동으로 다시 연결합니다.');
+        var u = j.url.replace(/\/+$/, '');
+        return fetch(u + '/api/ping?t=' + Date.now(), { cache: 'no-store' })
+          .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+          .then(function (p) {
+            if (!p || !p.ok) throw 0;
+            base = u; tries = 0;
+            set(true, '참가할 게임을 눌러 주세요');
+            setTimeout(check, 30000); // 켜져 있는 동안에도 가끔 다시 확인 (서버 주소가 바뀌면 버튼도 새 주소로)
+          })
+          .catch(function () { later('추첨 서버 주소를 새로 받는 중입니다. 잠시 후 자동으로 다시 연결합니다.'); });
+      })
+      .catch(function () { later('인터넷 연결을 확인해 주세요. 잠시 후 자동으로 다시 연결합니다.'); });
+  }
+  check();
+})();
+</script>
+</body>
+</html>
