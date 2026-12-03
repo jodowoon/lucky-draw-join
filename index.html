@@ -31,6 +31,8 @@
   </div>
 </div>
 <script>
+    // 주소 끝에 ?yt=1 → 참가 화면에서 유튜브 생방송을 함께 보는 모드로 넘김
+    var YT = /[?&]yt=1(&|$)/.test(location.search) ? '?yt=1' : '';
 // 하나의 고정 QR → 이 페이지 → 지금 켜진 추첨 서버의 유리 다리 · 미로 탈출 참가 화면
 // current.json 은 추첨 서버가 새 인터넷 주소를 받을 때마다 자동으로 고쳐 올림
 (function () {
@@ -41,7 +43,7 @@
     msg.textContent = text; spin.hidden = on;
     for (var g in btn) {
       btn[g].classList.toggle('off', !on);
-      btn[g].href = on ? base + '/' + g + '/join' : '#';
+      btn[g].href = on ? base + '/' + g + '/join' + YT : '#';
     }
   }
   function later(text) { set(false, text); tries++; setTimeout(check, Math.min(10000, 3000 + tries * 1000)); }
@@ -59,7 +61,7 @@
             // 진행자가 고른 게임이 있으면 버튼을 누르지 않아도 바로 그 게임 참가 화면으로
             if (p.game === 'glass' || p.game === 'escape') {
               set(true, (p.game === 'glass' ? '유리 다리' : '미로 탈출') + ' 참가 화면으로 이동합니다...');
-              return location.replace(base + '/' + p.game + '/join');
+              return location.replace(base + '/' + p.game + '/join' + YT);
             }
             set(true, '진행자가 게임을 시작하면 자동으로 참가 화면으로 이동합니다. 바로 들어가려면 아래 버튼을 누르세요.');
             setTimeout(check, 6000 + Math.random() * 4000); // 진행자가 게임을 고를 때까지 가끔 다시 확인

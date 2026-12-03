@@ -16,7 +16,7 @@
       .then(function (r) { return r.json(); })
       .then(function (j) {
         if (!j || !j.url) { say('아직 추첨 서버가 열리지 않았습니다. 잠시 후 자동으로 다시 연결합니다.'); return later(); }
-        var target = j.url.replace(/\/+$/, '') + '/' + game + '/join';
+        var target = j.url.replace(/\/+$/, '') + '/' + game + '/join' + (/[?&]yt=1(&|$)/.test(location.search) ? '?yt=1' : '');
         // 주소가 실제로 열려 있는지 먼저 확인 (서버 주소가 막 바뀐 중이면 잠시 기다렸다 다시)
         return fetch(j.url.replace(/\/+$/, '') + '/api/ping?t=' + Date.now(), { cache: 'no-store' })
           .then(function (r) { if (!r.ok) throw 0; return r.json(); })
