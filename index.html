@@ -26,8 +26,8 @@
   <h1>행운의 추첨 참가</h1>
   <p><span class="spin" id="spin"></span><span id="msg">추첨 서버에 연결하는 중입니다...</span></p>
   <div class="games">
-    <a class="game glass off" id="glass" href="#">유리 다리 참가<small>진행자가 시작하면 눌러 주세요</small></a>
-    <a class="game escape off" id="escape" href="#">미로 탈출 참가<small>진행자가 시작하면 눌러 주세요</small></a>
+    <a class="game glass off" id="glass" href="#">유리 다리 참가</a>
+    <a class="game escape off" id="escape" href="#">미로 탈출 참가</a>
   </div>
 </div>
 <script>
@@ -56,8 +56,13 @@
           .then(function (p) {
             if (!p || !p.ok) throw 0;
             base = u; tries = 0;
-            set(true, '참가할 게임을 눌러 주세요');
-            setTimeout(check, 30000); // 켜져 있는 동안에도 가끔 다시 확인 (서버 주소가 바뀌면 버튼도 새 주소로)
+            // 진행자가 고른 게임이 있으면 버튼을 누르지 않아도 바로 그 게임 참가 화면으로
+            if (p.game === 'glass' || p.game === 'escape') {
+              set(true, (p.game === 'glass' ? '유리 다리' : '미로 탈출') + ' 참가 화면으로 이동합니다...');
+              return location.replace(base + '/' + p.game + '/join');
+            }
+            set(true, '진행자가 게임을 시작하면 자동으로 참가 화면으로 이동합니다. 바로 들어가려면 아래 버튼을 누르세요.');
+            setTimeout(check, 6000 + Math.random() * 4000); // 진행자가 게임을 고를 때까지 가끔 다시 확인
           })
           .catch(function () { later('추첨 서버 주소를 새로 받는 중입니다. 잠시 후 자동으로 다시 연결합니다.'); });
       })
