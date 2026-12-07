@@ -15,6 +15,7 @@
   .game small { display: block; margin-top: 4px; font-size: 14px; font-weight: 700; opacity: .75; }
   .glass { background: #69c8f2; }
   .escape { background: #b0d840; }
+  .rps { background: #ff86b4; }
   .game.off { background: #3a3f55; color: #8a90a8; pointer-events: none; }
   .spin { width: 22px; height: 22px; display: inline-block; vertical-align: -5px; margin-right: 8px; border: 3px solid rgba(255,255,255,.25); border-top-color: #ffd54a; border-radius: 50%; animation: s 1s linear infinite; }
   .spin[hidden] { display: none; }
@@ -28,16 +29,18 @@
   <div class="games">
     <a class="game glass off" id="glass" href="#">유리 다리 참가</a>
     <a class="game escape off" id="escape" href="#">미로 탈출 참가</a>
+    <a class="game rps off" id="rps" href="#">회장님과 가위바위보 참가</a>
   </div>
 </div>
 <script>
     // 주소 끝에 ?yt=1 → 참가 화면에서 유튜브 생방송을 함께 보는 모드로 넘김
     var YT = /[?&]yt=1(&|$)/.test(location.search) ? '?yt=1' : '';
-// 하나의 고정 QR → 이 페이지 → 지금 켜진 추첨 서버의 유리 다리 · 미로 탈출 참가 화면
+// 하나의 고정 QR → 이 페이지 → 지금 켜진 추첨 서버의 유리 다리 · 미로 탈출 · 가위바위보 참가 화면
 // current.json 은 추첨 서버가 새 인터넷 주소를 받을 때마다 자동으로 고쳐 올림
 (function () {
   var msg = document.getElementById('msg'), spin = document.getElementById('spin');
-  var btn = { glass: document.getElementById('glass'), escape: document.getElementById('escape') };
+  var btn = { glass: document.getElementById('glass'), escape: document.getElementById('escape'), rps: document.getElementById('rps') };
+  var NAME = { glass: '유리 다리', escape: '미로 탈출', rps: '회장님과 가위바위보' };
   var base = '', tries = 0;
   function set(on, text) {
     msg.textContent = text; spin.hidden = on;
@@ -59,8 +62,8 @@
             if (!p || !p.ok) throw 0;
             base = u; tries = 0;
             // 진행자가 고른 게임이 있으면 버튼을 누르지 않아도 바로 그 게임 참가 화면으로
-            if (p.game === 'glass' || p.game === 'escape') {
-              set(true, (p.game === 'glass' ? '유리 다리' : '미로 탈출') + ' 참가 화면으로 이동합니다...');
+            if (NAME[p.game]) {
+              set(true, NAME[p.game] + ' 참가 화면으로 이동합니다...');
               return location.replace(base + '/' + p.game + '/join' + YT);
             }
             set(true, '진행자가 게임을 시작하면 자동으로 참가 화면으로 이동합니다. 바로 들어가려면 아래 버튼을 누르세요.');
